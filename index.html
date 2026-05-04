@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sorteo Centro Asturiano</title>
+  <style>
+    :root {
+      --azul-asturias: #0033a0;
+      --amarillo-asturias: #fcd116;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f0f0f0;
+      color: #333;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 20px auto;
+      padding: 20px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    header img {
+      width: 120px;
+      margin-bottom: 10px;
+    }
+
+    header h1 {
+      color: var(--azul-asturias);
+      margin: 5px 0;
+      font-size: 1.4em;
+    }
+
+    header p {
+      color: var(--amarillo-asturias);
+      font-weight: 600;
+    }
+
+    .form-section {
+      margin-bottom: 24px;
+      padding: 16px;
+      border-radius: 8px;
+      background-color: #f8f8f8;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 4px;
+      font-weight: 600;
+      color: var(--azul-asturias);
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+
+    .btn {
+      background-color: var(--azul-asturias);
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1em;
+      margin-right: 8px;
+    }
+
+    .btn:hover {
+      background-color: #002577;
+    }
+
+    .btn-yellow {
+      background-color: var(--amarillo-asturias);
+      color: var(--azul-asturias);
+    }
+
+    .btn-yellow:hover {
+      background-color: #e8b800;
+    }
+
+    .btn-disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .results {
+      margin-top: 16px;
+      padding: 10px;
+      border-radius: 6px;
+      background-color: #e8f4ff;
+    }
+
+    .footer {
+      margin-top: 30px;
+      padding-top: 10px;
+      text-align: right;
+      border-top: 1px solid #eee;
+      font-size: 0.9em;
+      color: #777;
+    }
+
+    .footer span.powered {
+      margin-right: 6px;
+    }
+
+    .footer span.cs-circle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background-color: var(--azul-asturias);
+      color: white;
+      font-size: 0.8em;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <img src="logo-centro-asturiano.png" alt="Logo Centro Asturiano" />
+      <h1>Sorteo Centro Asturiano</h1>
+      <p>Registro de ventas para sorteos sociales</p>
+    </header>
+
+    <!-- Pantalla 1: Vendedor -->
+    <div id="seller-screen" class="form-section">
+      <h2>Datos del vendedor</h2>
+      <div class="form-group">
+        <label>DNI (socio):</label>
+        <input type="number" id="dni-seller" placeholder="Ingrese DNI del socio" />
+      </div>
+      <div id="seller-form" class="hidden">
+        <div class="form-group">
+          <label>Nombre:</label>
+          <input type="text" id="name-seller" placeholder="Nombre del socio" />
+        </div>
+        <div class="form-group">
+          <label>Apellido:</label>
+          <input type="text" id="lastname-seller" placeholder="Apellido del socio" />
+        </div>
+        <div class="form-group">
+          <label>Alias para transferencia:</label>
+          <input type="text" id="alias-seller" placeholder="Alias (ej: merco@banco)" />
+        </div>
+      </div>
+      <button id="btn-check-seller" class="btn">Verificar vendedor</button>
+      <button id="btn-next-seller" class="btn btn-yellow hidden">Continuar</button>
+      <div id="seller-message" class="results hidden"></div>
+    </div>
+
+    <!-- Pantalla 2: Comprador -->
+    <div id="buyer-screen" class="form-section hidden">
+      <h2>Datos del comprador</h2>
+      <div class="form-group">
+        <label>Nombre:</label>
+        <input type="text" id="name-buyer" placeholder="Nombre del comprador" />
+      </div>
+      <div class="form-group">
+        <label>Apellido:</label>
+        <input type="text" id="lastname-buyer" placeholder="Apellido del comprador" />
+      </div>
+      <div class="form-group">
+        <label>DNI:</label>
+        <input type="number" id="dni-buyer" placeholder="DNI del comprador" />
+      </div>
+      <div class="form-group">
+        <label>Teléfono (sin +54):</label>
+        <input type="text" id="phone-buyer" placeholder="1112345678" />
+      </div>
+      <div class="form-group">
+        <label>Cantidad de cupos a comprar:</label>
+        <input type="number" id="cant-cupos" min="1" value="1" placeholder="Cantidad de cupos" />
+      </div>
+      <div class="form-group">
+        <label>Valor por cupo (en $):</label>
+        <input type="number" id="precio-cupo" min="0" value="100" placeholder="Precio por cupo" />
+      </div>
+      <button id="btn-save-buyer" class="btn">Guardar compra</button>
+      <button id="btn-send-whatsapp" class="btn btn-yellow hidden">Enviar a WhatsApp</button>
+      <div id="buyer-message" class="results hidden"></div>
+    </div>
+
+    <div class="footer">
+      <span class="powered">Powered</span>
+      <span class="cs-circle">CS</span>
+    </div>
+  </div>
+
+  <script>
+    // AJUSTA ESTO ↓↓↓
+    const API_KEY = "TU_API_KEY"; // desde Google Cloud Console
+    const SPREADSHEET_ID = "1VMiy5yNnC5B1geK-1QLjhDdY_j4xwzJUsVkXKvnJDc4";
+    const SHEET_RANGE = "Hoja 1!A:I"; // A:I (A=DNI socio, B=Nombre socio, C=Apellido socio, D=Alias, E=DNI comprador, F=Nombre comprador, G=Apellido comprador, H=Cupos, I=Monto)
+
+    // BASE URL de la API de Sheets
+    const SHEETS_BASE = `https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}/values`;
+
+    const seller = {
+      dni: null,
+      name: "",
+      lastname: "",
+      alias: "",
+      exists: false,
+      row: null,
+    };
+
+    const buyer = {
+      dni: null,
+      name: "",
+      lastname: "",
+      phone: "",
+      cantCuopos: 1,
+      precioCupo: 100,
+      cuposStr: "",
+      monto: 0,
+    };
+
+    // Función genérica para leer toda la hoja
+    async function readAll() {
+      try {
+        const resp = await fetch(
+          `${SHEETS_BASE}/${SHEET_RANGE}?key=${API_KEY}`,
+          { method: "GET" }
+        );
+        const json = await resp.json();
+        if (json.values && json.values.length > 0) {
+          return json.values;
+        }
+        return [];
+      } catch (err) {
+        console.error("Error al leer Sheets:", err);
+        throw err;
+      }
+    }
+
+    // Función para escribir en una fila (o agregar nueva)
+    async function writeRow(rowValues, rowNumber) {
+      const range = `Hoja 1!A${rowNumber}:I${rowNumber}`;
+      const body = {
+        values: [rowValues],
+      };
+      try {
+        const resp = await fetch(
+          `${SHEETS_BASE}/${range}?key=${API_KEY}&valueInputOption=RAW`,
+          {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          }
+        );
+        if (!resp.ok) {
+          throw new Error(`Error Sheets: ${resp.status}`);
+        }
+        console.log("Fila escrita:", rowNumber, rowValues);
+      } catch (err) {
+        console.error("Error al escribir en Sheets:", err);
+        throw err;
+      }
+    }
+
+    // Leer todo y buscar DNI en la hoja
+    async function findDniInSheet(dni, colIndex) {
+      const rows = await readAll();
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        if (row[colIndex] === String(dni)) {
+          return { row: row, rowIndex: i + 1 }; // 1-indexed
+        }
+      }
+      return null;
+    }
+
+    // Contar cuántos cupos ya tiene un DNI de comprador (E column) y armar el string de cupos
+    async function buildCuposForDni(dni, currentCount) {
+      const rows = await readAll();
+      let maxNum = 0;
+
+      for (const row of rows) {
+        if (row[4] === String(dni) && row[7]) {
+          const cuposRaw = row[7];
+          const regex = /\((\d+)\)/g;
+          let match;
+          while ((match = regex.exec(cuposRaw)) !== null) {
+            const num = parseInt(match[1], 10);
+            if (num > maxNum) maxNum = num;
+          }
+        }
+      }
+
+      const start = maxNum + 1;
+      const cuposList = [];
+      for (let i = 0; i < currentCount; i++) {
+        cuposList.push(`${dni}(${start + i})`);
+      }
+      return cuposList.join(", ");
+    }
+
+    // Verificar vendedor por DNI
+    document.getElementById("btn-check-seller").addEventListener("click", async () => {
+      const dni = document.getElementById("dni-seller").value.trim();
+      if (!dni) {
+        alert("Ingrese un DNI válido.");
+        return;
+      }
+
+      try {
+        const found = await findDniInSheet(dni, 0); // columna A: DNI socio
+
+        seller.dni = dni;
+        seller.row = null;
+
+        if (found) {
+          const row = found.row;
+          seller.name = row[1] || "";
+          seller.lastname = row[2] || "";
+          seller.alias = row[3] || "";
+          seller.exists = true;
+          seller.row = found.rowIndex;
+
+          document.getElementById("name-seller").value = seller.name;
+          document.getElementById("lastname-seller").value = seller.lastname;
+          document.getElementById("alias-seller").value = seller.alias;
+
+          document.getElementById("seller-form").classList.add("hidden");
+          document.getElementById("seller-message").innerHTML =
+            `✅ Vendedor encontrado: ${seller.name} ${seller.lastname}`;
+          document.getElementById("seller-message").classList.remove("hidden");
+
+          document.getElementById("btn-next-seller").classList.remove("hidden");
+        } else {
+          document.getElementById("seller-form").classList.remove("hidden");
+          document.getElementById("btn-next-seller").classList.add("hidden");
+          document.getElementById("seller-message").innerHTML =
+            "🆕 Nuevo vendedor, complete los datos.";
+          document.getElementById("seller-message").classList.remove("hidden");
+        }
+      } catch (err) {
+        alert("Error al consultar la hoja: " + err.message);
+      }
+    });
+
+    // Continuar después de vendedor
+    document.getElementById("btn-next-seller").addEventListener("click", () => {
+      seller.name = document.getElementById("name-seller").value.trim();
+      seller.lastname = document.getElementById("lastname-seller").value.trim();
+      seller.alias = document.getElementById("alias-seller").value.trim();
+
+      if (!seller.name || !seller.lastname || !seller.alias) {
+        alert("Complete todos los datos del vendedor.");
+        return;
+      }
+
+      // Guardar vendedor si es nuevo
+      if (!seller.exists) {
+        const rowValues = [seller.dni, seller.name, seller.lastname, seller.alias];
+        writeRow(rowValues, 2) // 2 = primera fila útil (ajusta según tu hoja)
+          .catch(err => alert("Error al guardar vendedor: " + err.message));
+      }
+
+      document.getElementById("seller-screen").classList.add("hidden");
+      document.getElementById("buyer-screen").classList.remove("hidden");
+    });
+
+    // Guardar compra
+    document.getElementById("btn-save-buyer").addEventListener("click", async () => {
+      const name = document.getElementById("name-buyer").value.trim();
+      const lastname = document.getElementById("lastname-buyer").value.trim();
+      const dni = document.getElementById("dni-buyer").value.trim();
+      const phone = document.getElementById("phone-buyer").value.trim();
+      const cant = parseInt(document.getElementById("cant-cupos").value || "1");
+      const precio = parseFloat(document.getElementById("precio-cupo").value || "100");
+
+      if (!dni || !name || !lastname || !phone || cant <= 0 || precio <= 0) {
+        alert("Complete todos los datos correctamente.");
+        return;
+      }
+
+      buyer.dni = dni;
+      buyer.name = name;
+      buyer.lastname = lastname;
+      buyer.phone = phone;
+      buyer.cantCuopos = cant;
+      buyer.precioCupo = precio;
+      buyer.monto = cant * precio;
+
+      try {
+        // Buscar si hay una fila de este vendedor
+        const sellerRow = seller.row || 2; // si no sabemos, usar 2 (primera fila vacía)
+
+        const cuposStr = await buildCuposForDni(dni, cant);
+        buyer.cuposStr = cuposStr;
+
+        // Construir la fila a guardar
+        const rowValues = [
+          seller.dni,
+          seller.name,
+          seller.lastname,
+          seller.alias,
+          dni,
+          name,
+          lastname,
+          cuposStr,
+          buyer.monto.toFixed(2),
+        ];
+
+        await writeRow(rowValues, sellerRow);
+
+        document.getElementById("buyer-message").innerHTML =
+          `✅ Compra guardada:<br>Cupos: ${cuposStr}`;
+        document.getElementById("buyer-message").classList.remove("hidden");
+
+        document.getElementById("btn-send-whatsapp").classList.remove("hidden");
+      } catch (err) {
+        alert("Error al guardar compra: " + err.message);
+      }
+    });
+
+    // Enviar mensaje a WhatsApp
